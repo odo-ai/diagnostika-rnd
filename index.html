@@ -1,0 +1,773 @@
+```html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Диагностика компетенций на роль саб-лида</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"></script>
+    <style>
+        :root {
+            --primary: #19A34A; --primary-dark: #14843C; --primary-light: #E8F5EC;
+            --red: #E5484D; --red-bg: #FDE8E8;
+            --yellow: #F5C542; --yellow-bg: #FFF8DC;
+            --green: #2DBE60; --green-bg: #E6F9EF;
+            --white-zone: #F9FAFB; --border: #E5E7EB;
+            --text: #1A1A1A; --text-secondary: #6B7280;
+            --shadow: 0 4px 24px rgba(0,0,0,0.08); --radius: 16px;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #F3F5F7; color: var(--text); min-height: 100vh; line-height: 1.5; }
+        .container { max-width: 820px; margin: 0 auto; padding: 20px; }
+        .header-bg { background: linear-gradient(135deg, var(--primary) 0%, #0F8A38 100%); padding: 40px 20px 30px; text-align: center; position: relative; overflow: hidden; border-radius: 0 0 24px 24px; margin-bottom: 24px; }
+        .header-bg::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: url("image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.06'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); }
+        .header-bg h1 { color: white; font-size: 26px; font-weight: 800; position: relative; z-index: 1; }
+        .header-bg p { color: rgba(255,255,255,0.9); margin-top: 8px; position: relative; z-index: 1; font-size: 15px; }
+        .screen { display: none; animation: fadeIn 0.35s ease; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+        .card { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 28px; margin-bottom: 20px; border: 1px solid rgba(0,0,0,0.03); }
+        .card h2 { font-size: 22px; margin-bottom: 16px; font-weight: 700; }
+        .card h3 { font-size: 18px; margin-bottom: 12px; font-weight: 600; }
+        .card p { color: var(--text-secondary); line-height: 1.6; margin-bottom: 12px; font-size: 15px; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; padding: 14px 28px; border-radius: 12px; border: none; font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.2s; text-decoration: none; box-shadow: 0 2px 8px rgba(0,0,0,0.05); user-select: none; }
+        .btn:active { transform: scale(0.98); box-shadow: none; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+        .btn-secondary { background: var(--primary-light); color: var(--primary); border: 2px solid var(--primary); box-shadow: none; }
+        .btn-secondary:hover:not(:disabled) { background: #D4EEDC; }
+        .btn-outline { background: transparent; color: var(--text-secondary); border: 2px solid var(--border); box-shadow: none; }
+        .btn-outline:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+        .btn-group { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+        .zone-list { margin-top: 16px; }
+        .zone-item { display: flex; align-items: flex-start; gap: 14px; padding: 14px; border-radius: 12px; margin-bottom: 10px; background: #F9FAFB; border: 1px solid #F0F0F0; }
+        .zone-badge { padding: 6px 14px; border-radius: 20px; font-weight: 700; font-size: 13px; white-space: nowrap; flex-shrink: 0; margin-top: 2px; }
+        .zone-red { background: var(--red-bg); color: var(--red); }
+        .zone-yellow { background: var(--yellow-bg); color: #92400E; }
+        .zone-green { background: var(--green-bg); color: #065F46; }
+        .zone-white { background: white; color: var(--text-secondary); border: 2px solid var(--border); }
+        .branch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; margin: 18px 0; }
+        .branch-card { padding: 18px; border-radius: 14px; border: 2px solid var(--border); cursor: pointer; transition: all 0.2s; background: white; user-select: none; }
+        .branch-card:hover { border-color: var(--primary); background: var(--primary-light); transform: translateY(-2px); }
+        .branch-card.selected { border-color: var(--primary); background: var(--primary-light); box-shadow: 0 0 0 3px rgba(25,163,74,0.15); }
+        .branch-card h4 { font-size: 15px; margin-bottom: 6px; font-weight: 600; }
+        .branch-card p { font-size: 13px; margin: 0; color: var(--text-secondary); }
+        .progress-bar { height: 8px; background: var(--border); border-radius: 4px; margin: 16px 0; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--green)); transition: width 0.4s ease; border-radius: 4px; }
+        .question-text { font-size: 19px; font-weight: 700; margin-bottom: 20px; line-height: 1.35; color: var(--text); }
+        .score-options { display: flex; flex-direction: column; gap: 8px; margin: 20px 0 24px; }
+        .score-option { padding: 14px 16px; border-radius: 12px; border: 2px solid var(--border); background: white; cursor: pointer; transition: all 0.2s; display: flex; align-items: flex-start; gap: 14px; user-select: none; }
+        .score-option:hover { border-color: var(--primary); background: var(--primary-light); }
+        .score-option.selected { border-color: var(--primary); background: var(--primary-light); box-shadow: 0 0 0 3px rgba(25,163,74,0.15); }
+        .score-option .s-num { font-weight: 800; min-width: 24px; color: var(--text-secondary); font-size: 16px; margin-top: 1px; flex-shrink: 0; }
+        .score-option.selected .s-num { color: var(--primary-dark); }
+        .score-option .s-text { flex: 1; font-size: 14px; line-height: 1.5; }
+        .score-option.selected .s-text { font-weight: 500; color: #064E3B; }
+        .nav-buttons { display: flex; justify-content: space-between; margin-top: 28px; align-items: center; }
+        .results-table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 14px; }
+        .results-table th, .results-table td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+        .results-table th { background: #F8F9FA; font-weight: 600; color: var(--text-secondary); font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .results-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 24px; }
+        .summary-card { padding: 18px 12px; border-radius: 14px; text-align: center; background: white; border: 1px solid var(--border); }
+        .summary-card h3 { font-size: 28px; margin-bottom: 4px; font-weight: 800; }
+        .summary-card p { font-size: 13px; margin: 0; color: var(--text-secondary); font-weight: 500; }
+        .branch-result { border: 2px solid var(--border); border-radius: 14px; margin-bottom: 14px; overflow: hidden; background: white; }
+        .branch-result-header { padding: 16px 18px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; background: white; border-bottom: 1px solid transparent; user-select: none; }
+        .branch-result-header:hover { background: #FAFAFA; }
+        .branch-result-header .zone-info { display: flex; align-items: center; gap: 10px; }
+        .toggle-arrow { transition: transform 0.25s; font-size: 18px; color: var(--text-secondary); }
+        .branch-result-header.open { border-bottom-color: var(--border); background: #FDFDFD; }
+        .branch-result-header.open .toggle-arrow { transform: rotate(180deg); color: var(--primary); }
+        .branch-details { display: none; padding: 20px; background: #F9FAFB; }
+        .branch-details.open { display: block; animation: slideDown 0.3s ease; }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+        .flag-badge { padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; display: inline-block; margin-right: 6px; margin-bottom: 4px; }
+        .flag-priority { background: var(--red-bg); color: var(--red); }
+        .flag-max-yellow { background: var(--yellow-bg); color: #92400E; }
+        .development-notice { background: #FFF7ED; border: 1px solid #FED7AA; border-radius: 12px; padding: 16px; margin-top: 18px; }
+        .development-notice h4 { color: #C2410C; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; font-size: 15px; }
+        .dev-indicator-card { background: white; border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; border-left: 4px solid var(--red); }
+        .dev-indicator-card .q-title { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+        .dev-indicator-card .q-score { font-size: 13px; color: var(--red); font-weight: 600; }
+        .dev-indicator-card .q-rec { font-size: 13px; color: var(--text-secondary); margin-top: 6px; line-height: 1.5; }
+        .rule-explain { background: #FFFBEB; border-radius: 10px; padding: 14px; margin-bottom: 12px; border-left: 4px solid var(--yellow); font-size: 13px; line-height: 1.6; }
+        .rule-explain strong { color: #92400E; }
+        .loading-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(255,255,255,0.92); display: none; align-items: center; justify-content: center; z-index: 3000; backdrop-filter: blur(4px); flex-direction: column; gap: 16px; }
+        .loading-overlay.active { display: flex; }
+        .spinner { width: 48px; height: 48px; border: 5px solid var(--border); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loading-text { color: var(--text); font-size: 16px; font-weight: 600; }
+        .loading-sub { color: var(--text-secondary); font-size: 13px; }
+        .done-screen { text-align: center; padding: 40px 20px; }
+        .done-icon { font-size: 64px; margin-bottom: 16px; }
+        .done-screen h2 { font-size: 24px; margin-bottom: 12px; }
+        .done-screen p { color: var(--text-secondary); margin-bottom: 28px; font-size: 15px; }
+        
+        .pdf-mode .branch-details { display: block !important; }
+        .pdf-mode .toggle-arrow { transform: rotate(180deg) !important; color: var(--primary) !important; }
+        .pdf-mode .branch-result-header { border-bottom-color: var(--border) !important; background: #FDFDFD !important; }
+        .pdf-mode .btn-group { display: none !important; }
+        
+        @media print {
+            .branch-details { display: block !important; }
+        }
+        
+        @media (max-width: 640px) {
+            .container { padding: 14px; }
+            .card { padding: 22px 18px; }
+            .score-option { padding: 12px; }
+            .btn { width: 100%; }
+            .btn-group { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header-bg">
+        <h1>🗺️ Диагностика компетенций</h1>
+        <p>Треки развития на роль саб‑лида</p>
+    </div>
+    <div class="container" id="main-container">
+        <div id="screen-start" class="screen active">
+            <div class="card"><h2>Привет!</h2><p>Эта диагностика поможет оценить приоритетные компетенции для развития на роль саб‑лида. Это самооценка по шкале 0–4 за последние 3 месяца.</p></div>
+            <div class="card"><h3>Уровни проявления</h3>
+                <div class="zone-list">
+                    <div class="zone-item"><span class="zone-badge zone-red">0.0–1.9</span><span><b>Красная зона</b> — высокий приоритет развития</span></div>
+                    <div class="zone-item"><span class="zone-badge zone-yellow">2.0–2.7</span><span><b>Жёлтая зона</b> — развивать в ближайший период</span></div>
+                    <div class="zone-item"><span class="zone-badge zone-green">2.8–3.3</span><span><b>Зелёная зона</b> — поддерживать и усиливать</span></div>
+                    <div class="zone-item"><span class="zone-badge zone-white">3.4–4.0</span><span><b>Белая зона</b> — масштабировать влияние</span></div>
+                </div>
+            </div>
+            <div class="card"><h3>Выбери режим</h3>
+                <div class="btn-group" style="flex-direction: column;">
+                    <button class="btn btn-primary" onclick="selectMode('all')" style="width:100%">1️⃣ Пройти все ветки (от 20 мин до 1 часа)</button>
+                    <button class="btn btn-secondary" onclick="selectMode('select')" style="width:100%">2️⃣ Выбрать конкретные ветки (одна ветка до 10 мин)</button>
+                </div>
+            </div>
+        </div>
+        <div id="screen-branches" class="screen">
+            <div class="card"><h2>Выбери ветки</h2><p id="branch-counter">Выбрано веток: 0</p><div class="branch-grid" id="branch-grid"></div>
+                <div class="btn-group"><button class="btn btn-outline" onclick="showScreen('screen-start')">← Назад</button><button class="btn btn-primary" id="btn-cont-br" onclick="goToInstructions()" disabled>Продолжить</button></div>
+            </div>
+        </div>
+        <div id="screen-instructions" class="screen">
+            <div class="card"><h2>Как оценивать</h2><p>Оцени вопросы по последним 3 месяцам:</p>
+                <div class="zone-list">
+                    <div class="zone-item"><span class="zone-badge zone-white">0</span><span>Не делал(а) / не было такого</span></div>
+                    <div class="zone-item"><span class="zone-badge zone-white">1</span><span>Делал(а) 1–2 раза, ситуативно</span></div>
+                    <div class="zone-item"><span class="zone-badge zone-white">2</span><span>Периодически, но без системы</span></div>
+                    <div class="zone-item"><span class="zone-badge zone-white">3</span><span>Стабильно, есть артефакты</span></div>
+                    <div class="zone-item"><span class="zone-badge zone-white">4</span><span>Влияю на практики команды</span></div>
+                </div>
+                <div class="btn-group" style="justify-content:center"><button class="btn btn-primary" onclick="startFirstBranch()" style="min-width:220px">🚀 Начать оценку</button></div>
+            </div>
+        </div>
+        <div id="screen-branch-intro" class="screen">
+            <div class="card" style="text-align:center"><h2 id="bi-name"></h2><p id="bi-desc" style="margin-bottom:24px;max-width:500px;margin-left:auto;margin-right:auto"></p><p style="color:var(--text-secondary);font-size:14px;margin-bottom:28px">Ветка <span id="bi-cur">1</span> из <span id="bi-tot">1</span></p>
+                <button class="btn btn-primary" onclick="startBranchQuestions()" style="min-width:220px;font-size:16px">Оценить ветку</button>
+            </div>
+        </div>
+        <div id="screen-assessment" class="screen">
+            <div class="card">
+                <div class="progress-bar"><div class="progress-fill" id="prog-fill"></div></div>
+                <p id="prog-text" style="font-size:12px;color:var(--text-secondary);margin-bottom:12px;font-weight:500"></p>
+                <div class="question-text" id="q-text"></div>
+                <div class="score-options" id="score-opts"></div>
+                <div class="nav-buttons">
+                    <button class="btn btn-outline" id="btn-prev" onclick="prevQ()" style="visibility:hidden">← Назад</button>
+                    <button class="btn btn-primary" id="btn-next" onclick="nextQ()" disabled style="min-width:140px">Далее →</button>
+                </div>
+            </div>
+        </div>
+        <div id="screen-done" class="screen">
+            <div class="card done-screen">
+                <div class="done-icon">🎉</div>
+                <h2>Оценка завершена!</h2>
+                <p>Ты прошёл(а) диагностику по всем выбранным веткам. Результаты готовы.</p>
+                <div class="btn-group" style="justify-content:center"><button class="btn btn-primary" id="btn-show-results" onclick="showResults()" style="min-width:280px;font-size:16px">Посмотреть результат диагностики</button></div>
+            </div>
+        </div>
+        <div id="screen-results" class="screen">
+            <div id="results-content"></div>
+            <div class="btn-group" id="results-buttons" style="justify-content:center;margin:28px 0">
+                <button class="btn btn-primary" id="btn-pdf" onclick="downloadPDF()" style="min-width:240px">📄 Скачать результаты (PDF)</button>
+                <button class="btn btn-secondary" id="btn-reset" onclick="resetApp()" style="min-width:180px">🔄 Начать заново</button>
+            </div>
+        </div>
+    </div>
+    <div class="loading-overlay" id="loading">
+        <div class="spinner"></div>
+        <div class="loading-text">Формируем PDF...</div>
+        <div class="loading-sub">Пожалуйста, подождите</div>
+    </div>
+
+    <script>
+    const BRANCHES = [
+        { id:1, name:"Инженерное лидерство", priorityCode:"1.1", description:"Технические компетенции и качество. Поддержка технического уровня команды и развитие экспертизы.",
+        rules:{ forcePriority:{ q:[1], op:'lte', val:2, explain:"Если Q1 ≤ 2, то ветка автоматически считается приоритетной для развития, потому что это напрямую связано с критичными багами на проде. Повторяющиеся инциденты без системного предотвращения создают риски для бизнеса и показывают недостаточную зрелость владения своим кодом." }},
+        questions:[
+            { text:"Критичные баги на бою по твоим фичам (факт + зрелость реакции)", scores:{4:"критичных багов не было или были, но ты внедрил(а) системное предотвращение (гейт/тест/проверка/процесс), повторов нет",3:"были единичные, быстро локализованы, есть действия по предотвращению",2:"были, причины понятны, но системные изменения не закреплены",1:"были, повторяются / причины размыты",0:"регулярные критичные инциденты / нет анализа причин"}},
+            { text:"Регулярность и глубина code review", scores:{4:"влияю на стандарты качества команды, внедрил(а) чек-листы/правила глубокого ревью",3:"стабильно провожу глубокое ревью (архитектура, риски, тесты), есть артефакты",2:"периодически делаю ревью, но фокус часто только на стиле",1:"делал(а) 1–2 раза, ситуативно",0:"не делал(а) / не было ревью"}},
+            { text:"Поддержка стандартов кодирования", scores:{4:"являюсь инициатором/хранителем стандартов, масштабирую на другие команды",3:"стабильно поддерживаю стандарты команды в ревью и на практике",2:"знаю стандарты, иногда применяю, но без системности",1:"делал(а) 1–2 раза, ситуативно",0:"не применял(а) стандарты"}},
+            { text:"Удержание планки качества в ревью", scores:{4:"системно останавливаю риски, команда доверяет моей оценке качества",3:"стабильно аргументированно останавливаю/переформатирую задачи при рисках",2:"периодически указываю на риски, но не всегда довожу до решения",1:"делал(а) 1–2 раза, ситуативно",0:"пропускаю риски, не удерживаю планку"}},
+            { text:"Делишься best practices внутри команды", scores:{4:"мои практики стали стандартом команды, эффект подтверждается",3:"стабильно делюсь практиками (разборы/заметки/демо), команда применяет",2:"периодически делюсь, но без системы, не всегда применяют",1:"делал(а) 1–2 раза, ситуативно",0:"не делюсь практиками"}},
+            { text:"Собираешь best practices с других команд и масштабируешь у себя", scores:{4:"системно собираю практики извне, адаптирую и масштабирую с измеримым эффектом",3:"стабильно приношу и адаптирую практики из других команд, есть примеры внедрения",2:"периодически знаю о практиках, но не всегда адаптирую",1:"делал(а) 1–2 раза, ситуативно",0:"не собираю практики извне"}},
+            { text:"Участие в обсуждении архитектурных решений", scores:{4:"являюсь ключевым соавтором архитектурных решений, влияю на выбор",3:"стабильно участвую, помогаю выбрать вариант и зафиксировать итог",2:"периодически участвую, но не всегда помогаю выбрать/зафиксировать",1:"делал(а) 1–2 раза, ситуативно",0:"не участвую в архитектурных обсуждениях"}},
+            { text:"End to end взгляд с точки зрения пользователя", scores:{4:"влияю на проектирование системы с учётом пользовательских сценариев",3:"стабильно смотрю на систему от начала до конца (сценарий → сервисы → данные)",2:"периодически учитываю пользовательский сценарий, но не полный взгляд",1:"делал(а) 1–2 раза, ситуативно",0:"не учитываю end-to-end сценарий"}},
+            { text:"Анализ задачи шире своего компонента", scores:{4:"влияю на решения смежных команд через глубокий анализ данных и ограничений",3:"стабильно понимаю контекст данных, ограничений (SLA, нагрузка) и зависимостей",2:"периодически анализирую шире своего компонента, но без системы",1:"делал(а) 1–2 раза, ситуативно",0:"смотрю только на свой компонент"}},
+            { text:"Видимость и управляемость техдолга", scores:{4:"управляю техдолгом команды, влияние подтверждается метриками",3:"веду видимость техдолга (тикеты/реестр), объясняю стоимость/риски",2:"знаю о техдолге, но без системы фиксации и управления",1:"делал(а) 1–2 раза, ситуативно",0:"техдолг не виден / не управляется"}},
+            { text:"Инициативы по снижению/стабилизации техдолга", scores:{4:"системно инициирую и довожу инициативы, фиксация стабилизации/снижения подтверждена",3:"стабильно предлагаю инициативы, довожу до результата или фиксирую стабилизацию",2:"периодически предлагаю, но не всегда довожу до результата",1:"делал(а) 1–2 раза, ситуативно",0:"не предлагаю инициативы по техдолгу"}},
+            { text:"Проактивные технические улучшения", scores:{4:"влияние подтверждается метриками, поднимаю темы до «пожара»",3:"стабильно поднимаю темы улучшений и довожу до решения/фиксации",2:"периодически поднимаю, но не всегда довожу до результата",1:"делал(а) 1–2 раза, ситуативно",0:"реагирую только на «пожары»"}},
+            { text:"В обсуждениях проговариваешь бизнес контекст, риски и варианты", scores:{4:"команда полагается на мою аналитику, системно помогаю выбрать",3:"стабильно предлагаю варианты с последствиями (срок/объём/качество/риски)",2:"периодически проговариваю контекст, но не всегда с вариантами",1:"делал(а) 1–2 раза, ситуативно",0:"обсуждаю только техническую часть"}},
+            { text:"Техническая опора для команды (и фидбек)", scores:{4:"являюсь технической опорой команды, ускоряю работу, позитивный фидбек подтверждается",3:"стабильно помогаю команде так, что это ускоряет работу (без «тащу за всех»)",2:"периодически помогаю, но не всегда эффективно",1:"делал(а) 1–2 раза, ситуативно",0:"не выступаю опорой"}}
+        ]},
+        { id:2, name:"Саморазвитие и обратная связь", priorityCode:"1.1", description:"Постоянная рефлексия и корректировка курса — залог устойчивого роста.",
+        rules:{ maxZoneYellow:{ q:[7,8], op:'and', val:2, explain:"Если Q7 ≤ 2 и Q8 ≤ 2, то максимум зона «жёлтая», даже если средний балл выше. Без формулирования поведенческих изменений и их применения фидбек не даёт устойчивого роста." }, maxZoneYellowSingle:{ q:10, op:'lte', val:2, explain:"Если Q10 ≤ 2, то максимум зона «жёлтая», даже если средний балл выше. Без проверки эффекта изменений через 2–4 недели нет уверенности, что фидбек сработал." }},
+        questions:[
+            { text:"Раз в 3 месяца провожу синхронизацию с лидом по развитию и обновляю ИПР/трек (цели, фокусы, шаги)", scores:{4:"влияю на процесс развития команды через свой пример",3:"стабильно провожу синхронизацию раз в 3 месяца, обновляю ИПР",2:"периодически провожу, но ИПР не всегда актуален",1:"делал(а) 1–2 раза, ситуативно",0:"не синхронизируюсь"}},
+            { text:"Раз в пол года беру себе 2–4 фокуса на развитие, и для каждого прописаны наблюдаемые критерии прогресса (что начну/перестану/продолжу делать)", scores:{4:"делюсь практиками, эффект подтверждается метриками",3:"беру 2–4 фокуса, прописываю наблюдаемые критерии прогресса",2:"беру фокусы, но без чётких критериев",1:"делал(а) 1–2 раза, ситуативно",0:"не определяю фокусы"}},
+            { text:"Возвращаюсь к фокусам на развитие в течение квартала не реже 1 раза в месяц: отмечаю прогресс, корректирую шаги, фиксирую выводы", scores:{4:"системно корректирую шаги, делюсь выводами",3:"стабильно возвращаюсь ежемесячно, фиксирую прогресс",2:"периодически возвращаюсь, но без фиксации",1:"делал(а) 1–2 раза, ситуативно",0:"не возвращаюсь к фокусам"}},
+            { text:"Запрашиваю фидбек для определения своих зон роста по конкретной теме/гипотезе (пример: «как я веду обсуждения», «где я создаю риски сроков») и фиксирую ключевые выводы", scores:{4:"внедряю изменения, эффект подтверждается",3:"запрашиваю фидбек по гипотезам, фиксирую ключевые выводы",2:"запрашиваю без чёткой темы/гипотезы",1:"делал(а) 1–2 раза, ситуативно",0:"не запрашиваю фидбек"}},
+            { text:"Когда прошу фидбек, прошу примеры/наблюдения и уточняю контекст (ситуация → что было заметно → какой эффект)", scores:{4:"использую структуру (ситуация → заметно → эффект) системно",3:"стабильно прошу примеры и уточняю контекст",2:"периодически прошу примеры",1:"делал(а) 1–2 раза, ситуативно",0:"прошу фидбек без контекста"}},
+            { text:"По итогам фидбека формулирую конкретное поведенческое изменение (что именно буду делать иначе и в каких ситуациях)", scores:{4:"системно формулирую изменения, внедряю, делюсь практикой",3:"формулирую конкретные изменения и ситуации применения",2:"периодически формулирую без конкретики",1:"делал(а) 1–2 раза, ситуативно",0:"не формулирую изменений"}},
+            { text:"Начинаю применять изменения в течение 1–2 недель после получения фидбека (не откладываю «на потом»)", scores:{4:"внедряю сразу, делюсь опытом с командой",3:"стабильно начинаю применять изменения в срок",2:"периодически начинаю, часто откладываю",1:"делал(а) 1–2 раза, ситуативно",0:"не применяю изменения"}},
+            { text:"Проверяю эффект изменений: через 2–4 недели запрашиваю повторный фидбек или делаю самопроверку по заранее заданным критериям", scores:{4:"эффект подтверждается метриками",3:"стабильно проверяю по критериям или запрашиваю фидбек",2:"периодически проверяю без системы",1:"делал(а) 1–2 раза, ситуативно",0:"не проверяю эффект"}},
+            { text:"Веду регулярную рефлексию (не реже 1 раза в 2 недели): что сработало/не сработало, какие выводы и что меняю дальше", scores:{4:"влияю на практики команды через выводы",3:"стабильно фиксирую выводы и действия",2:"периодически рефлексирую без системы",1:"делал(а) 1–2 раза, ситуативно",0:"не веду рефлексию"}},
+            { text:"Выбираю обучение под конкретную рабочую задачу и «переношу в практику»: после обучения внедряю минимум 1 инструмент/подход и фиксирую, что это дало", scores:{4:"делюсь результатами с командой",3:"внедряю минимум 1 инструмент/подход, фиксирую эффект",2:"обучаюсь, но не всегда переношу в практику",1:"делал(а) 1–2 раза, ситуативно",0:"не переношу обучение в практику"}}
+        ]},
+        { id:3, name:"Менторство и онбординг", priorityCode:"1.2", description:"Умение поддерживать новичков и делиться экспертизой — основа для будущего лидерства.",
+        rules:{ forcePriority:{ q:[1,4], op:'lte', val:2, explain:"Если Q1 ≤ 2 или Q4 ≤ 2, то ветка автоматически приоритетна для развития. Нет структуры онбординга или регулярного сопровождения — онбординг становится «случайным», а новичок не получает системной поддержки." }, maxZoneYellow:{ q:[6,9], op:'and', val:2, explain:"Если Q6 ≤ 2 и Q9 ≤ 2, то максимум зона «жёлтая», даже если средний выше. Без развивающей обратной связи и вывода в автономность наставничество не даёт устойчивого эффекта — новичок либо не понимает, что делать лучше, либо остаётся зависимым от наставника." }},
+        questions:[
+            { text:"Ведёшь адаптацию/план развития по чек-листу или плану с чек поинтами (например 1/2/4/8 неделя) и возвращаешься к нему", scores:{4:"системно улучшаю процесс, делюсь практикой",3:"стабильно веду по чек-листу (1/2/4/8 неделя) и возвращаюсь к нему",2:"периодически веду без чёткого чек-листа",1:"делал(а) 1–2 раза, ситуативно",0:"нет плана адаптации"}},
+            { text:"Фиксируешь ожидания: что новичок/коллега должен уметь и делать через 2/4/8 недель (наблюдаемые критерии)", scores:{4:"обновляю критерии по результатам, делюсь",3:"стабильно фиксирую наблюдаемые критерии для 2/4/8 недель",2:"периодически фиксирую без системы",1:"делал(а) 1–2 раза, ситуативно",0:"критерии не фиксирую"}},
+            { text:"Корректировка плана при рисках: если новичок пробуксовывает (контекст, темп, качество, коммуникация) — замечаешь заранее и корректируешь план/задачи/поддержку", scores:{4:"системно замечаю и корректирую, делюсь",3:"стабильно замечаю риски и корректирую план/задачи/поддержку",2:"периодически замечаю, не всегда вовремя корректирую",1:"делал(а) 1–2 раза, ситуативно",0:"не корректирую план"}},
+            { text:"Проводишь регулярные мини 1:1 и удерживаешь фокус на прогрессе/блокерах/развитии", scores:{4:"влияю на результат команды",3:"стабильно провожу мини 1:1 с фокусом на прогресс/блокеры/развитие",2:"периодически провожу без чёткого фокуса",1:"делал(а) 1–2 раза, ситуативно",0:"не провожу 1:1"}},
+            { text:"После мини 1:1 фиксируешь договорённости (что делаем, кто, до когда) и возвращаешься к ним", scores:{4:"делюсь практикой контроля",3:"стабильно фиксирую договорённости (что/кто/когда) и возвращаюсь к ним",2:"периодически фиксирую, не всегда возвращаюсь",1:"делал(а) 1–2 раза, ситуативно",0:"не фиксирую договорённости"}},
+            { text:"Даёшь развивающую ОС так, чтобы человеку было понятно: что было наблюдаемо, какой эффект, что ожидать дальше, какой следующий шаг", scores:{4:"человек растёт, делюсь практикой",3:"стабильно даю ОС: что наблюдаемо, какой эффект, следующий шаг",2:"периодически даю без чёткой структуры",1:"делал(а) 1–2 раза, ситуативно",0:"не даю развивающую ОС"}},
+            { text:"Если качество/поведение не ок — даёшь корректирующую ОС спокойно и по делу, удерживая ответственность и мотивацию", scores:{4:"человек растёт, делюсь практикой",3:"стабильно даю корректирующую ОС спокойно и по делу, удерживаю мотивацию",2:"периодически даю, но не всегда удерживаю мотивацию",1:"делал(а) 1–2 раза, ситуативно",0:"не даю корректирующую ОС"}},
+            { text:"Разбираешь ошибки так, чтобы человек учился (как думать/проверять/искать причины), а не просто получал готовые ответы", scores:{4:"люди становятся автономными, делюсь практикой",3:"разбираю так, чтобы человек учился думать/проверять/искать",2:"периодически разбираю, иногда даю готовые ответы",1:"делал(а) 1–2 раза, ситуативно",0:"не разбираю ошибки в обучении"}},
+            { text:"Снижаешь объём поддержки по мере роста (вместе → проверяю → наблюдаю), не «тащишь» человека на себе", scores:{4:"люди становятся самостоятельными",3:"стабильно снижаю объём поддержки (вместе → проверяю → наблюдаю)",2:"периодически снижаю, иногда продолжаю «тащить»",1:"делал(а) 1–2 раза, ситуативно",0:"не снижаю поддержку"}},
+            { text:"Подбираешь задачи так, чтобы они растили навык (не слишком легко/сложно), и заранее задаёшь критерии результата", scores:{4:"люди растут, делюсь практикой",3:"подбираю задачи не слишком легко/сложно, задаю критерии",2:"периодически подбираю, не всегда в зону роста",1:"делал(а) 1–2 раза, ситуативно",0:"задачи не подбираю"}},
+            { text:"Помогаешь человеку выработать привычки: где искать инфу, как уточнять требования, как проверять гипотезы, как просить помощь правильно", scores:{4:"делюсь практикой самостоятельности",3:"помогаю выработать привычки (где искать, как проверять)",2:"не всегда системно развиваю самостоятельность",1:"делал(а) 1–2 раза, ситуативно",0:"не развиваю поиск решений"}},
+            { text:"Делишься опытом и практиками (встречи/доки/шаблоны) и видишь, что это реально применяют", scores:{4:"практики становятся стандартом",3:"стабильно делюсь, команда реально применяет",2:"периодически делюсь, не всегда применяют",1:"делал(а) 1–2 раза, ситуативно",0:"не делюсь практиками"}},
+            { text:"После онбординга/наставничества вносишь улучшения в чек-лист/гайды/шаблоны (уменьшаешь будущие ошибки/вопросы)", scores:{4:"улучшаю процесс, делюсь",3:"вношу улучшения в чек-лист/гайды/шаблоны по итогам",2:"периодически обновляю",1:"делал(а) 1–2 раза, ситуативно",0:"не обновляю материалы"}},
+            { text:"Замечаешь ранние сигналы проблем (результативность/ошибки/коммуникация) и, если ситуация не выправляется, не позднее экватора ИС эскалируешь тимлиду и HR BP, передавая факты и контекст (что наблюдаешь, примеры, что уже пробовали, что нужно)", scores:{4:"делюсь практикой",3:"эскалирую не позднее экватора ИС с фактами и контекстом",2:"периодически замечаю сигналы, не всегда эскалирую",1:"делал(а) 1–2 раза, ситуативно",0:"не эскалирую проблемы адаптации"}}
+        ]},
+        { id:4, name:"Погружение в роль и личная эффективность", priorityCode:"1.3", description:"Без глубокого понимания процессов и умения управлять собой невозможно эффективно работать.",
+        rules:{ forcePriority:{ q:[1,9], op:'lte', val:2, explain:"Если Q1 ≤ 2 или Q9 ≤ 2, то ветка автоматически приоритетна для развития. Если нет доведения задач до «принято» или нет базового планирования — личная эффективность неустойчива и не может служить примером для команды." }, maxZoneYellow:{ q:4, op:'lte', val:2, explain:"Если Q4 ≤ 2, то максимум зона «жёлтая», даже если средний балл выше. Поздняя сигнализация о рисках ломает предсказуемость команды и разрушает доверие к планированию." }},
+        questions:[
+            { text:"Довожу задачи до результата («готово» = принято/внедрено/используется): не останавливаюсь на «почти сделал(а)», довожу до финального принятия", scores:{4:"команда видит стандарт качества",3:"стабильно довожу до финального принятия",2:"периодически довожу, иногда останавливаюсь на «почти»",1:"делал(а) 1–2 раза, ситуативно",0:"не довожу до результата"}},
+            { text:"Перед началом/в процессе фиксирую «что такое готово» и закрываю без постоянных возвратов/доделок после релиза", scores:{4:"предотвращаю доделки, делюсь практикой",3:"фиксирую «что такое готово», закрываю без возвратов",2:"периодически фиксирую, иногда бывают возвраты",1:"делал(а) 1–2 раза, ситуативно",0:"критерии не держу"}},
+            { text:"Сам(а) собираю вводные и зависимости, уточняю критерии, не перекладываю «разрулить» на других", scores:{4:"команда видит стандарт ответственности",3:"собираю вводные, уточняю критерии, не перекладываю",2:"периодически собираю, иногда перекладываю",1:"делал(а) 1–2 раза, ситуативно",0:"не беру ответственность"}},
+            { text:"Если срок/качество/объём под угрозой — сообщаю заранее и предлагаю варианты (срез, перенос, помощь, изменение решения)", scores:{4:"команда доверяет, делюсь практикой",3:"сообщаю заранее и предлагаю варианты (срез, перенос)",2:"сигнализирую, но не всегда заранее или без вариантов",1:"делал(а) 1–2 раза, ситуативно",0:"сигнализирую постфактум"}},
+            { text:"Фиксирую договорённости «с кем/что/когда» и возвращаюсь к ним, пока не выполнено", scores:{4:"делюсь практикой контроля",3:"фиксирую «с кем/что/когда» и возвращаюсь до выполнения",2:"периодически фиксирую, не всегда возвращаюсь",1:"делал(а) 1–2 раза, ситуативно",0:"не веду список"}},
+            { text:"Могу назвать главные результаты, которые двигают цель, и держу их в фокусе", scores:{4:"влияю на фокус команды",3:"формулирую и держу в фокусе главные результаты",2:"периодически формулирую, но не всегда держу в фокусе",1:"делал(а) 1–2 раза, ситуативно",0:"не формулирую"}},
+            { text:"Если появляется новая задача, пересобираю приоритеты (что снимаю/двигаю) и согласую, а не пытаюсь «впихнуть всё»", scores:{4:"делюсь практикой приоритизации",3:"пересобираю приоритеты и согласую, а не пытаюсь впихнуть всё",2:"периодически управляю, иногда пытаюсь впихнуть",1:"делал(а) 1–2 раза, ситуативно",0:"беру всё подряд"}},
+            { text:"В первую очередь беру задачи, которые двигают цель/результат. Если появляется срочное и критичное — беру его и пересобираю приоритеты (что сдвигается/выпадает и почему)", scores:{4:"команда видит стандарт",3:"беру задачи, двигающие цель, пересобираю при срочном",2:"периодически выбираю, не всегда по целям",1:"делал(а) 1–2 раза, ситуативно",0:"не расставляю приоритеты по целям"}},
+            { text:"Веду еженедельный план (задачи + сроки/чек поинты + ожидаемый результат): план не «в голове», а записан и регулярно обновляется", scores:{4:"влияю на планирование команды",3:"план записан и регулярно обновляется",2:"периодически веду, но без системы или в голове",1:"делал(а) 1–2 раза, ситуативно",0:"не веду план"}},
+            { text:"По ходу недели вижу отклонения, пересобираю план и управляемо пересогласовываю сроки/объём", scores:{4:"делюсь практикой",3:"вижу отклонения, пересобираю план, пересогласовываю",2:"периодически вижу отклонения, не всегда пересобираю",1:"делал(а) 1–2 раза, ситуативно",0:"не корректирую нагрузку"}},
+            { text:"Не «молча не успел(а)», а заранее договариваюсь об изменениях", scores:{4:"делюсь практикой",3:"стабильно выполняю или заранее договариваюсь об изменениях",2:"периодически выполняю, иногда не пересогласовываю",1:"делал(а) 1–2 раза, ситуативно",0:"молча не успеваю"}},
+            { text:"При смене вводных явно проговариваю, что меняется по срокам/объёму/рискам, и обновляю план", scores:{4:"делюсь практикой",3:"явно проговариваю, что меняется по срокам/рискам, обновляю план",2:"периодически перестраиваюсь, не всегда фиксирую последствия",1:"делал(а) 1–2 раза, ситуативно",0:"не перестраиваюсь"}},
+            { text:"Проверяю результат (тесты/чек-лист/самопроверка/ревью), чтобы не возвращаться к задаче снова и снова", scores:{4:"команда видит стандарт",3:"проверяю результат (тесты/чек-лист/ревью), нет возвратов",2:"периодически проверяю, иногда бывают возвраты",1:"делал(а) 1–2 раза, ситуативно",0:"часто бывают доделки"}},
+            { text:"Делаю разбор «что улучшить» (лично или с командой) и внедряю договорённости, а не только обсуждаю", scores:{4:"делюсь практикой",3:"внедряю договорённости по улучшениям, а не только обсуждаю",2:"периодически провожу, но не всегда внедряю",1:"делал(а) 1–2 раза, ситуативно",0:"не провожу ретро"}}
+        ]},
+        { id:5, name:"Командное планирование и декомпозиция", priorityCode:"2.1", description:"Следующий шаг — учиться планировать и декомпозировать задачи для мини-группы.",
+        rules:{ forcePriority:{ q:[7,8], op:'lte', val:2, explain:"Если Q7 ≤ 2 или Q8 ≤ 2, то ветка автоматически приоритетна для развития. Без декомпозиции задач на этапы и без груминга «до готовности» планирование мини-группы не становится предсказуемым." }, maxZoneYellow:{ q:[11,12], op:'and', val:2, explain:"Если Q11 ≤ 2 и Q12 ≤ 2, то максимум зона «жёлтая», даже если средний балл выше. Неопределённость не управляется — неизвестности не отмечаются и не эскалируются до старта, план будет «сыпаться»." }},
+        questions:[
+            { text:"Вхожу в планирование периода с подготовленными входами: цель/ожидаемый результат периода, ограничения (сроки/ресурсы), ключевые зависимости — не «в голове», а зафиксированы", scores:{4:"делюсь практикой",3:"цель, ограничения, зависимости зафиксированы",2:"периодически вхожу с подготовкой",1:"делал(а) 1–2 раза",0:"не готовлюсь"}},
+            { text:"Формулирую, что должно быть «готово и принято» на уровне задач/этапов", scores:{4:"делюсь практикой",3:"формулирую «готово и принято» на уровне задач/этапов",2:"периодически перевожу, не всегда понятно",1:"делал(а) 1–2 раза",0:"не перевожу"}},
+            { text:"В постановках «готово» = принято/внедрено/используется, есть критерии, а не «почти сделали/примерно так»", scores:{4:"команда видит стандарт",3:"в постановках есть критерии, а не «почти сделали»",2:"периодически держу, иногда нет критериев",1:"делал(а) 1–2 раза",0:"формулировки некачественные"}},
+            { text:"Ценность/риск/срок/зависимости (кратко, но явно) — в задаче/заметке/плане", scores:{4:"делюсь практикой",3:"фиксирую ценность/риск/срок/зависимости явно",2:"периодически фиксирую, не всегда явно",1:"делал(а) 1–2 раза",0:"не фиксирую приоритеты"}},
+            { text:"При конфликте целей/ресурсов предлагаю варианты плана (A/B) с последствиями: срез объёма, перенос, перераспределение, изменение решения — с понятными trade-off'ами", scores:{4:"делюсь практикой",3:"предлагаю варианты с понятными trade-off'ами",2:"периодически предлагаю, не всегда с последствиями",1:"делал(а) 1–2 раза",0:"не предлагаю варианты"}},
+            { text:"Вовремя сигнализирую о рисках плана и инициирую пересборку приоритетов: не жду дедлайна, поднимаю риск заранее, предлагаю как менять план", scores:{4:"делюсь практикой",3:"поднимаю риск заранее, предлагаю как менять план",2:"периодически сигнализирую, не всегда заранее",1:"делал(а) 1–2 раза",0:"жду дедлайна"}},
+            { text:"Декомпозирую задачи > 1 недели на этапы: каждый этап имеет результат и критерии готовности", scores:{4:"команда видит стандарт",3:"каждый этап имеет результат и критерии готовности",2:"периодически декомпозирую, не всегда с критериями",1:"делал(а) 1–2 раза",0:"не декомпозирую"}},
+            { text:"Провожу мини груминг «до готовности к работе»: на выходе — понятная постановка, критерии, зависимости, риски, оценка", scores:{4:"делюсь практикой",3:"на выходе: постановка, критерии, зависимости, риски, оценка",2:"периодически провожу, не всегда до готовности",1:"делал(а) 1–2 раза",0:"не провожу груминг"}},
+            { text:"Участвую в оценке и фиксирую допущения: для крупных задач фиксирую допущения и диапазон (best/likely/worst или аналог), а не одну цифру «на глаз»", scores:{4:"делюсь практикой",3:"фиксирую допущения и диапазон для крупных задач",2:"периодически фиксирую, не всегда диапазон",1:"делал(а) 1–2 раза",0:"оцениваю «на глаз»"}},
+            { text:"Контролирую качество подготовки: минимизирую возвраты «на уточнение» после старта. Если задача постоянно возвращается — меняю входные данные/шаблон/груминг", scores:{4:"улучшаю процесс",3:"минимизирую возвраты, меняю шаблон/груминг при проблеме",2:"периодически контролирую, возвраты бывают",1:"делал(а) 1–2 раза",0:"много возвратов"}},
+            { text:"Явно отмечаю «что неизвестно» и планирую шаги на прояснение: исследование/spike/созвон/прототип — с ожидаемым результатом этого шага", scores:{4:"делюсь практикой",3:"планирую spike/созвон/прототип с ожидаемым результатом",2:"периодически отмечаю, не всегда планирую шаги",1:"делал(а) 1–2 раза",0:"игнорирую неизвестности"}},
+            { text:"Вовремя эскалирую неизвестности и зависимости до старта работ: если не удаётся прояснить важные неизвестности — эскалирую и подключаю нужных людей (например лида), чтобы не начинать «вслепую»", scores:{4:"предотвращаю старт вслепую",3:"эскалирую до старта, подключаю нужных людей",2:"периодически эскалирую, не всегда вовремя",1:"делал(а) 1–2 раза",0:"стартую «вслепую»"}},
+            { text:"Веду договорённости по зависимостям (кто/что/когда) и возвращаюсь к ним до закрытия: не теряю договорённости в чатах, довожу до результата", scores:{4:"довожу до результата",3:"фиксирую договорённости, не теряю в чатах",2:"периодически веду, иногда теряю",1:"делал(а) 1–2 раза",0:"не веду договорённости"}},
+            { text:"По итогу периода делаю план-факт и внедряю улучшения планирования: оцениваю, что выполнили/что не выполнили и почему; договариваемся об изменениях и реально применяем их в следующем планировании", scores:{4:"делюсь практикой",3:"оцениваю выполнено/не выполнено, внедряю изменения",2:"периодически делаю план-факт, не всегда внедряю",1:"делал(а) 1–2 раза",0:"не анализирую итоги"}}
+        ]},
+        { id:6, name:"Распределение и контроль задач", priorityCode:"2.2", description:"Учишься не тянуть всё на себе, а управлять исполнением в мини-группе.",
+        rules:{ forcePriority:{ q:[2,5], op:'lte', val:2, explain:"Если Q2 ≤ 2 или Q5 ≤ 2, то ветка автоматически приоритетна для развития. Без качественного делегирования с контекстом и без фиксации чек-поинтов управление исполнением разваливается — задачи не доходят до результата." }, maxZoneYellow:{ q:9, op:'lte', val:2, explain:"Если Q9 ≤ 2, то максимум зона «жёлтая», даже если средний балл выше. Поздние эскалации ломают сроки мини-группы и разрушают доверие." }},
+        questions:[
+            { text:"Формулирую цель и критерии «готово и принято»: в каждой делегируемой задаче/инициативе понятны результат, качество и срок", scores:{4:"команда видит стандарт",3:"в каждой задаче понятны результат, качество и срок",2:"периодически формулирую, не всегда явно",1:"делал(а) 1–2 раза",0:"не формулирую"}},
+            { text:"Делегирую с контекстом и ожидаемым результатом: исполнитель понимает «зачем» и «что считается успехом», а не только список действий", scores:{4:"делюсь практикой",3:"исполнитель понимает «зачем» и «что успех»",2:"периодически делегирую, не всегда с контекстом",1:"делал(а) 1–2 раза",0:"делегирую только список действий"}},
+            { text:"Задаю границы ответственности при делегировании: что исполнитель решает сам, что согласует, какие ограничения нельзя нарушать", scores:{4:"делюсь практикой",3:"понятно что решает сам, что согласует, какие ограничения",2:"периодически задаю, не всегда чётко",1:"делал(а) 1–2 раза",0:"границы не заданы"}},
+            { text:"Передаю входные данные для старта без «угадывания»: зависимости, контакты, ссылки, доступы, источники информации — всё, что нужно, чтобы начать", scores:{4:"делюсь практикой",3:"передаю зависимости, контакты, ссылки, доступы",2:"периодически передаю, иногда чего-то не хватает",1:"делал(а) 1–2 раза",0:"приходится угадывать"}},
+            { text:"Фиксирую чек поинты и формат статусов: когда и как сверяемся; какие сигналы считаем риском; что обязательно сообщать", scores:{4:"делюсь практикой",3:"фиксирую когда сверяемся, какие сигналы считаем риском",2:"периодически фиксирую, не всегда",1:"делал(а) 1–2 раза",0:"не фиксирую"}},
+            { text:"Отслеживаю прогресс по фактам: есть ясная картина — сделано/осталось/следующий шаг/что блокирует — без «примерно идёт»", scores:{4:"делюсь практикой",3:"ясная картина: сделано/осталось/блокеры/следующий шаг",2:"периодически отслеживаю, не всегда по фактам",1:"делал(а) 1–2 раза",0:"отслеживаю «примерно»"}},
+            { text:"При отклонениях пересобираю план и фиксирую договорённости: меняю срок/объём/ресурс/решение и фиксирую, кто что делает дальше", scores:{4:"делюсь практикой",3:"меняю срок/объём/ресурс, фиксирую кто что делает",2:"периодически пересобираю, не всегда фиксирую",1:"делал(а) 1–2 раза",0:"не пересобираю"}},
+            { text:"Быстро выявляю и фиксирую блокеры/зависимости, когда они появляются: если блокер возникает, я оперативно делаю его видимым: фиксирую (что блокирует), определяю владельца/следующий шаг/срок и при необходимости пересобираю план", scores:{4:"минимизирую время жизни",3:"оперативно делаю видимым, определяю владельца/срок",2:"периодически выявляю, не всегда оперативно",1:"делал(а) 1–2 раза",0:"блокеры висят"}},
+            { text:"Эскалирую вовремя и довожу до решения: эскалация происходит до влияния на дедлайн, и я возвращаюсь с решением в мини группу", scores:{4:"делюсь практикой",3:"эскалация до влияния на дедлайн, возвращаюсь с решением",2:"периодически эскалирую, не всегда вовремя",1:"делал(а) 1–2 раза",0:"эскалирую поздно"}},
+            { text:"Удерживаю фокус мини группы на результате: задачи закрываются в «принято», а не зависают в «почти готово/на ревью/потом доделаем»", scores:{4:"делюсь практикой",3:"задачи закрываются в «принято», а не «почти готово»",2:"периодически удерживаю, иногда зависают",1:"делал(а) 1–2 раза",0:"фокус потерян"}},
+            { text:"Разруливаю конфликт приоритетов через цель/срок/риски: фиксирую trade-off'ы в зоне своей ответственности (что сдвигаем/что режем/что усиливаем), а не «как получится»", scores:{4:"делюсь практикой",3:"фиксирую trade-off'ы в своей зоне ответственности",2:"периодически разруливаю, не всегда с фиксацией",1:"делал(а) 1–2 раза",0:"конфликты не разруливаю"}},
+            { text:"Беру ответственность за итог мини группы, а не только за «раздал задачи»: слежу за общим прогрессом, целостностью результата и закрытием договорённостей", scores:{4:"делюсь практикой",3:"слежу за общим прогрессом, целостностью, закрытием",2:"периодически беру, иногда только «раздал»",1:"делал(а) 1–2 раза",0:"не беру ответственность"}},
+            { text:"Даю развивающую/корректирующую обратную связь по итогам задач: не только «сделано/не сделано», а что улучшить и как (с договорённостью о следующем шаге)", scores:{4:"люди растут",3:"даю ОС с договорённостью о следующем шаге",2:"периодически даю, не всегда с планом действий",1:"делал(а) 1–2 раза",0:"не даю ОС"}},
+            { text:"Увеличиваю автономность исполнителей: постепенно усложняю задачи и снижаю уровень контроля по мере роста человека", scores:{4:"делюсь практикой",3:"постепенно усложняю задачи и снижаю контроль",2:"периодически увеличиваю, не всегда системно",1:"делал(а) 1–2 раза",0:"не увеличиваю"}}
+        ]},
+        { id:7, name:"Приоритизация и принятие решений", priorityCode:"2.3", description:"Без этого не получится эффективно управлять задачами и ресурсами.",
+        rules:{ forcePriority:{ q:[11], op:'lte', val:2, explain:"Если Q11 ≤ 2, то ветка автоматически считается приоритетной для развития, даже если средний балл высокий. Причина: без фиксации логики команда снова и снова возвращается к тем же спорам, растут эскалации и «перетряски»." }, maxZoneYellow:{ q:[8,10], op:'or', val:2, explain:"Если Q8 ≤ 2 или Q10 ≤ 2, то итоговый уровень ветки не может быть выше жёлтой зоны (максимум 2.7), даже если средний балл выше. Без проработки альтернатив и проверки допущений решения принимаются вслепую." }},
+        questions:[
+            { text:"Использую понятные критерии ценности/риска при выборе приоритета: не «кто громче», а сравнение по критериям (ценность для пользователя/бизнеса, риск, зависимости)", scores:{4:"делюсь практикой",3:"сравниваю по критериям, а не «кто громче»",2:"периодически использую, не всегда явно",1:"делал(а) 1–2 раза",0:"не использую критерии"}},
+            { text:"Пересобираю приоритеты при новых вводных и явно обозначаю последствия: что сдвигается/выпадает/режется, какие риски/сроки меняются", scores:{4:"делюсь практикой",3:"обозначаю что сдвигается/выпадает/режется",2:"периодически пересобираю, не всегда явно",1:"делал(а) 1–2 раза",0:"не пересобираю"}},
+            { text:"Согласую спорные приоритеты со стейкхолдерами и фиксирую итог: лид/смежники/заказчик понимают решение и его последствия", scores:{4:"делюсь практикой",3:"фиксирую итог, лид/смежники понимают",2:"периодически согласую, не всегда фиксирую",1:"делал(а) 1–2 раза",0:"не согласую"}},
+            { text:"Принимаю решение при неполной информации: выделяю критичные неизвестности и выбираю следующий шаг (решение/эксперимент/эскалация), не зависаю", scores:{4:"делюсь практикой",3:"выделяю критичные неизвестности, выбираю шаг, не зависаю",2:"периодически принимаю, иногда зависаю",1:"делал(а) 1–2 раза",0:"жду полной информации"}},
+            { text:"Ставлю «точку решения», если нужно время: определяю, когда вернёмся к выбору и на каких данных/сигналах примем решение", scores:{4:"делюсь практикой",3:"определяю когда вернёмся и на каких данных примем",2:"периодически ставлю, не всегда чётко",1:"делал(а) 1–2 раза",0:"не ставлю точку"}},
+            { text:"Двигаю обсуждение к выбору: предлагаю варианты, формулирую вопрос выбора, резюмирую и фиксирую итог (а не «обсудили и разошлись»)", scores:{4:"делюсь практикой",3:"предлагаю варианты, формулирую вопрос, фиксирую итог",2:"периодически двигаю, не всегда к фиксации",1:"делал(а) 1–2 раза",0:"обсудили и разошлись"}},
+            { text:"Умею вовремя эскалировать решение: если решение требует уровня лида/архитектуры/продукта — выношу с подготовкой вариантов и последствиями", scores:{4:"делюсь практикой",3:"выношу с подготовкой вариантов и последствиями",2:"периодически эскалирую, не всегда с подготовкой",1:"делал(а) 1–2 раза",0:"не эскалирую"}},
+            { text:"Предлагаю варианты решения для решения важных/спорных вопросов по задаче/проекту и проговариваю последствия: срок/объём/качество/риски/зависимости — явно, чтобы можно было выбрать осознанно", scores:{4:"делюсь практикой",3:"срок/объём/качество/риски/зависимости — явно",2:"периодически предлагаю, не всегда с последствиями",1:"делал(а) 1–2 раза",0:"не предлагаю варианты"}},
+            { text:"Фиксирую логику решения и допущения: почему так, что должно быть верно, какие ограничения учитываем", scores:{4:"делюсь практикой",3:"фиксирую почему так, что должно быть верно, ограничения",2:"периодически фиксирую, не всегда",1:"делал(а) 1–2 раза",0:"не фиксирую"}},
+            { text:"Планирую шаги на проверку для рисковых/неопределённых решений: spike/прототип/метрики/пилот + критерии пересмотра решения", scores:{4:"делюсь практикой",3:"spike/прототип/метрики + критерии пересмотра",2:"периодически планирую, не всегда с критериями",1:"делал(а) 1–2 раза",0:"не планирую шаги"}},
+            { text:"Документирую приоритизацию и решения так, чтобы было понятно всем участникам процесса: в Jira/Confluence (или согласованном месте): что решили, почему, что дальше, кто ответственный, когда пересмотр", scores:{4:"делюсь практикой",3:"в Jira/Confluence: что решили, почему, что дальше, кто, когда пересмотр",2:"периодически документирую, не всегда понятно всем",1:"делал(а) 1–2 раза",0:"не документирую"}}
+        ]},
+        { id:8, name:"Управление коммуникацией и конфликтами", priorityCode:"2.4", description:"Без умения договариваться, давать обратную связь и конструктивно решать споры — саб-лид не сможет удерживать результат.",
+        rules:{ forcePriority:{ q:[2], op:'lte', val:2, explain:"Если Q2 ≤ 2, то ветка автоматически приоритетна для развития. Без фиксации итогов обсуждений и контроля исполнения коммуникация не даёт результата — договорённости теряются, решения не выполняются." }, maxZoneYellow:{ q:[6,7], op:'or', val:2, explain:"Если Q6 ≤ 2 или Q7 ≤ 2, то максимум зона «жёлтая», даже если средний балл выше. Без сложных разговоров и управления эмоциями эскалации неизбежны." }},
+        questions:[
+            { text:"Структурирую обсуждения (формат + повестка + входные данные): выбираю формат (синк/асинк), готовлю повестку и контекст так, чтобы обсуждение приводило к решению", scores:{4:"делюсь практикой",3:"выбираю формат, готовлю повестку, обсуждение приводит к решению",2:"периодически структурирую",1:"делал(а) 1–2 раза",0:"не структурирую"}},
+            { text:"Фиксирую итог обсуждения и довожу до выполнения: есть решение/следующие шаги/владельцы/сроки; я возвращаюсь к договорённостям и проверяю исполнение", scores:{4:"делюсь практикой",3:"есть решение/шаги/владельцы/сроки, проверяю исполнение",2:"периодически фиксирую, не всегда проверяю",1:"делал(а) 1–2 раза",0:"не фиксирую итоги"}},
+            { text:"Проясняю ожидания и правила взаимодействия: критерии «готово», роли/ответственности, как работаем и эскалируем — чтобы снижать недопонимание", scores:{4:"делюсь практикой",3:"критерии «готово», роли, правила явно прописаны",2:"периодически проясняю",1:"делал(а) 1–2 раза",0:"не проясняю"}},
+            { text:"Урегулюрую споры конструктивно: держу фокус на фактах и целях, резюмирую позиции, помогаю прийти к решению/компромиссу", scores:{4:"делюсь практикой",3:"держу фокус на фактах и целях, помогаю прийти к решению",2:"периодически урегулюрую, не всегда конструктивно",1:"делал(а) 1–2 раза",0:"не урегулюрую"}},
+            { text:"Даю и принимаю обратную связь с договорённостью о действиях: даю ОС по структуре (проговариваю: что меняем и почему + когда/как проверяем изменения)", scores:{4:"делюсь практикой",3:"даю ОС по структуре с договорённостью «что меняем/когда проверяем»",2:"периодически даю, не всегда с договорённостью",1:"делал(а) 1–2 раза",0:"не даю ОС"}},
+            { text:"Провожу сложные разговоры спокойно и по делу: про сроки/качество/нарушение договорённостей — фиксирую последствия/следующие шаги/чек поинт", scores:{4:"делюсь практикой",3:"фиксирую последствия/следующие шаги/чек поинт",2:"периодически провожу, не всегда спокойно/по делу",1:"делал(а) 1–2 раза",0:"избегаю сложных разговоров"}},
+            { text:"Управляю эмоциями в напряжении: способствую снижению деструктивных эмоций, сохраняю уважительный тон, не допускаю «перехода на личности», перевожу в факты/договорённости", scores:{4:"снижаю градус",3:"сохраняю уважительный тон, перевожу в факты/договорённости",2:"периодически управляю",1:"делал(а) 1–2 раза",0:"не управляю эмоциями"}},
+            { text:"При необходимости веду межкомандные переговоры: организую межкомандные переговоры «под ключ»: от цели до контроля исполнения. Определяю цель/участников/ограничения, фиксирую итоги и контролирую исполнение", scores:{4:"делюсь практикой",3:"организую под ключ: цель/участники/ограничения/итоги/контроль",2:"периодически веду, не всегда под ключ",1:"делал(а) 1–2 раза",0:"не веду"}},
+            { text:"Выравниваю и учитываю интересы всех сторон в межкомандных коммуникациях: предлагаю варианты, учитывающие цели участников; если компромисс — честно фиксирую, кто чем платит", scores:{4:"делюсь практикой",3:"предлагаю варианты с учётом целей, честно фиксирую компромиссы",2:"периодически выравниваю",1:"делал(а) 1–2 раза",0:"не выравниваю"}},
+            { text:"Разруливаю конфликт приоритетов через критерии: ценность/риск/срок/зависимости + фиксация, что меняется для каждой стороны", scores:{4:"делюсь практикой",3:"ценность/риск/срок/зависимости + фиксация изменений",2:"периодически разруливаю, не всегда через критерии",1:"делал(а) 1–2 раза",0:"не разруливаю"}}
+        ]}
+    ];
+
+    let state = { mode:null, selectedBranches:[], answers:{}, currentBranchIdx:0, currentFlatIdx:0, flatQuestionList:[] };
+    let cachedResults = null;
+    let savedAccordionState = [];
+
+    function showScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        const target = document.getElementById(id);
+        if (target) {
+            target.classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    }
+    
+    function selectMode(mode) {
+        state.mode = mode;
+        state.selectedBranches = mode === 'all' ? BRANCHES.map(b => b.id) : [];
+        if (mode === 'all') showScreen('screen-instructions');
+        else { renderBranches(); showScreen('screen-branches'); }
+    }
+    
+    function renderBranches() {
+        const grid = document.getElementById('branch-grid');
+        if (!grid) return;
+        grid.innerHTML = '';
+        BRANCHES.forEach(b => {
+            const card = document.createElement('div');
+            const isSelected = state.selectedBranches.includes(b.id);
+            card.className = 'branch-card' + (isSelected ? ' selected' : '');
+            card.innerHTML = `<h4>${b.priorityCode} ${b.name}</h4><p>${b.description.substring(0,90)}...</p>`;
+            card.onclick = () => { 
+                const idx = state.selectedBranches.indexOf(b.id);
+                if (idx > -1) state.selectedBranches.splice(idx, 1); 
+                else state.selectedBranches.push(b.id); 
+                renderBranches(); 
+            };
+            grid.appendChild(card);
+        });
+        const n = state.selectedBranches.length;
+        const counter = document.getElementById('branch-counter');
+        if (counter) counter.textContent = `Выбрано веток: ${n} (одна ветка: до 10 мин, все: от 20 мин до 1 часа)`;
+        const btn = document.getElementById('btn-cont-br');
+        if (btn) btn.disabled = n === 0;
+    }
+    
+    function goToInstructions() { if(state.selectedBranches.length) showScreen('screen-instructions'); }
+    
+    function startFirstBranch() { state.answers={}; state.currentBranchIdx=0; showBranchIntro(); }
+    
+    function showBranchIntro() {
+        const br = BRANCHES.find(b => b.id === state.selectedBranches[state.currentBranchIdx]);
+        const biName = document.getElementById('bi-name');
+        const biDesc = document.getElementById('bi-desc');
+        const biCur = document.getElementById('bi-cur');
+        const biTot = document.getElementById('bi-tot');
+        if (biName) biName.textContent = `${br.priorityCode} ${br.name}`;
+        if (biDesc) biDesc.textContent = br.description;
+        if (biCur) biCur.textContent = state.currentBranchIdx+1;
+        if (biTot) biTot.textContent = state.selectedBranches.length;
+        showScreen('screen-branch-intro');
+    }
+    
+    function startBranchQuestions() {
+        const br = BRANCHES.find(b => b.id === state.selectedBranches[state.currentBranchIdx]);
+        state.flatQuestionList = br.questions.map((q, idx) => ({ branchId: br.id, qIdx: idx, text: q.text, scores: q.scores }));
+        state.currentFlatIdx = 0;
+        showScreen('screen-assessment');
+        renderQuestion();
+    }
+    
+    function renderQuestion() {
+        const q = state.flatQuestionList[state.currentFlatIdx];
+        const totalInBranch = state.flatQuestionList.length;
+        const progText = document.getElementById('prog-text');
+        const progFill = document.getElementById('prog-fill');
+        const qText = document.getElementById('q-text');
+        if (progText) progText.textContent = `Ветка ${state.currentBranchIdx+1}/${state.selectedBranches.length} • Вопрос ${state.currentFlatIdx+1} из ${totalInBranch}`;
+        if (progFill) progFill.style.width = `${((state.currentFlatIdx+1)/totalInBranch)*100}%`;
+        if (qText) qText.textContent = q.text;
+
+        const cont = document.getElementById('score-opts');
+        if (!cont) return;
+        cont.innerHTML = '';
+        const curAns = state.answers[`${q.branchId}_${q.qIdx}`];
+        for(let i=4;i>=0;i--){
+            if(q.scores[i]!==undefined){
+                const opt = document.createElement('div');
+                const isSel = curAns === i;
+                opt.className = 'score-option' + (isSel ? ' selected' : '');
+                opt.innerHTML = `<span class="s-num">${i}</span><span class="s-text">${q.scores[i]}</span>`;
+                opt.onclick = () => selectScore(i);
+                cont.appendChild(opt);
+            }
+        }
+
+        const btnPrev = document.getElementById('btn-prev');
+        if (btnPrev) btnPrev.style.visibility = state.currentFlatIdx>0 ? 'visible' : 'hidden';
+        
+        const isLastQ = state.currentFlatIdx === state.flatQuestionList.length - 1;
+        const isLastBranch = state.currentBranchIdx === state.selectedBranches.length - 1;
+        
+        const nextBtn = document.getElementById('btn-next');
+        if (nextBtn) {
+            nextBtn.disabled = curAns === undefined;
+            if (isLastQ) {
+                nextBtn.textContent = isLastBranch ? 'Завершить оценку ✅' : 'Завершить ветку →';
+            } else {
+                nextBtn.textContent = 'Далее →';
+            }
+        }
+    }
+    
+    function selectScore(s) {
+        const q = state.flatQuestionList[state.currentFlatIdx];
+        state.answers[`${q.branchId}_${q.qIdx}`] = s;
+        document.querySelectorAll('.score-option').forEach(o => {
+            o.classList.toggle('selected', o.querySelector('.s-num').textContent == s);
+        });
+        const nextBtn = document.getElementById('btn-next');
+        if (nextBtn) nextBtn.disabled = false;
+    }
+    
+    function prevQ() { if(state.currentFlatIdx > 0) { state.currentFlatIdx--; renderQuestion(); } }
+    
+    function nextQ() {
+        if (state.currentFlatIdx < state.flatQuestionList.length - 1) {
+            state.currentFlatIdx++;
+            renderQuestion();
+        } else {
+            if (state.currentBranchIdx < state.selectedBranches.length - 1) {
+                state.currentBranchIdx++;
+                showBranchIntro();
+            } else {
+                showScreen('screen-done');
+            }
+        }
+    }
+    
+    function getColor(cls) { 
+        if (!cls) return '#6B7280';
+        return cls === 'zone-red' ? '#E5484D' : cls === 'zone-yellow' ? '#92400E' : cls === 'zone-green' ? '#065F46' : '#6B7280'; 
+    }
+
+    function showResults() {
+        calculateResults();
+    }
+
+    function calculateResults() {
+        const results = [];
+        state.selectedBranches.forEach(bId => {
+            const br = BRANCHES.find(b => b.id === bId);
+            let sum = 0, count = 0, ansList = [];
+            br.questions.forEach((q, idx) => {
+                const v = state.answers[`${br.id}_${idx}`];
+                if (v !== undefined) { ansList.push({ num: idx + 1, text: q.text, val: v }); sum += v; count++; }
+            });
+            let sTotal = count > 0 ? sum / count : null;
+            let forceP = false, maxY = false, flags = [], rulesApplied = [], rulesExplained = [];
+            const r = br.rules;
+            
+            if (r.forcePriority) {
+                let trig = false;
+                const qs = Array.isArray(r.forcePriority.q) ? r.forcePriority.q : [r.forcePriority.q];
+                qs.forEach(qn => { 
+                    const v = state.answers[`${br.id}_${qn - 1}`]; 
+                    if (v !== undefined && v <= r.forcePriority.val) trig = true; 
+                });
+                if (trig) { forceP = true; flags.push('FORCE_PRIORITY'); rulesApplied.push(`Q${qs.join(', Q')} ≤ ${r.forcePriority.val}`); rulesExplained.push(r.forcePriority.explain); }
+            }
+            if (r.maxZoneYellow) {
+                let trig = false;
+                const qs = Array.isArray(r.maxZoneYellow.q) ? r.maxZoneYellow.q : [r.maxZoneYellow.q];
+                if (r.maxZoneYellow.op === 'and') trig = qs.every(qn => { const v = state.answers[`${br.id}_${qn - 1}`]; return v !== undefined && v <= r.maxZoneYellow.val; });
+                else if (r.maxZoneYellow.op === 'or') trig = qs.some(qn => { const v = state.answers[`${br.id}_${qn - 1}`]; return v !== undefined && v <= r.maxZoneYellow.val; });
+                if (trig) { maxY = true; flags.push('MAX_ZONE=YELLOW'); rulesApplied.push(`Q${qs.join(', Q')} ≤ ${r.maxZoneYellow.val}`); rulesExplained.push(r.maxZoneYellow.explain); }
+            }
+            if (r.maxZoneYellowSingle) {
+                const v = state.answers[`${br.id}_${r.maxZoneYellowSingle.q - 1}`];
+                if (v !== undefined && v <= r.maxZoneYellowSingle.val) { maxY = true; if (!flags.includes('MAX_ZONE=YELLOW')) flags.push('MAX_ZONE=YELLOW'); rulesApplied.push(`Q${r.maxZoneYellowSingle.q} ≤ ${r.maxZoneYellowSingle.val}`); rulesExplained.push(r.maxZoneYellowSingle.explain); }
+            }
+
+            let zone = null;
+            if (sTotal !== null) {
+                if (forceP) zone = { name: 'Красная зона', cls: 'zone-red', desc: 'Высокий приоритет развития. Навыки не сформированы или проявляются редко; нет устойчивой повторяемости, результат непредсказуем. Фокус — освоить базовые инструменты и начать применять регулярно.' };
+                else if (maxY && sTotal >= 2.8) zone = { name: 'Жёлтая зона', cls: 'zone-yellow', desc: 'Развивать в ближайший период. Отдельные практики уже используются, но нестабильно и без системности; эффект проявляется не всегда или слабо заметен. Фокус — стабилизировать применение и довести до измеримого результата.' };
+                else {
+                    if (sTotal < 2.0) zone = { name: 'Красная зона', cls: 'zone-red', desc: 'Высокий приоритет развития. Навыки не сформированы или проявляются редко; результат непредсказуем. Фокус — освоить базовые инструменты и начать применять регулярно.' };
+                    else if (sTotal < 2.8) zone = { name: 'Жёлтая зона', cls: 'zone-yellow', desc: 'Развивать в ближайший период. Отдельные практики используются, но нестабильно; эффект проявляется не всегда. Фокус — стабилизировать применение и довести до измеримого результата.' };
+                    else if (sTotal < 3.4) zone = { name: 'Зелёная зона', cls: 'zone-green', desc: 'Поддерживать и постепенно усиливать. Базовый уровень достигнут; практики применяются регулярно и дают ожидаемый эффект. Фокус — углублять качество, расширять контекст применения.' };
+                    else zone = { name: 'Белая зона', cls: 'zone-white', desc: 'Масштабировать влияние. Высокий уровень зрелости; стабильно демонстрируешь компетенцию и усиливаешь результат других. Фокус — брать более сложные задачи, повышать планку качества.' };
+                }
+            }
+
+            let devIndicators = [];
+            ansList.forEach(a => { if (a.val <= 2) devIndicators.push(a); });
+
+            results.push({ bId, code: br.priorityCode, name: br.name, desc: br.description, sTotal, fmt: sTotal !== null ? sTotal.toFixed(2) : 'N/A', zone, flags, rulesApplied, rulesExplained, answers: ansList, devIndicators });
+        });
+
+        results.sort((a, b) => {
+            if (a.flags.includes('FORCE_PRIORITY') && !b.flags.includes('FORCE_PRIORITY')) return -1;
+            if (!a.flags.includes('FORCE_PRIORITY') && b.flags.includes('FORCE_PRIORITY')) return 1;
+            const zo = { 'Красная зона': 0, 'Жёлтая зона': 1, 'Зелёная зона': 2, 'Белая зона': 3, '': 4 };
+            const za = zo[a.zone?.name] ?? 4, zb = zo[b.zone?.name] ?? 4;
+            if (za !== zb) return za - zb;
+            return (a.sTotal ?? 99) - (b.sTotal ?? 99);
+        });
+        cachedResults = results;
+        renderResults(results);
+        showScreen('screen-results');
+    }
+
+    function renderResults(results) {
+        const c = document.getElementById('results-content');
+        if (!c) return;
+        let h = `<div class="card"><h2>📊 Итоги диагностики</h2><p>Оценено веток: ${results.length}</p>`;
+        let sums = {};
+        results.forEach(r => { if (r.zone) sums[r.zone.name] = (sums[r.zone.name] || 0) + 1; });
+        h += `<div class="results-summary">`;
+        Object.entries(sums).forEach(([nm, cnt]) => {
+            let cls = nm.includes('Красная') ? 'zone-red' : nm.includes('Жёлтая') ? 'zone-yellow' : nm.includes('Зелёная') ? 'zone-green' : 'zone-white';
+            h += `<div class="summary-card"><h3 style="color:${getColor(cls)}">${cnt}</h3><p>${nm}</p></div>`;
+        });
+        h += `</div>`;
+
+        if (results.length === 1) h += renderSingleTable(results[0]);
+        else {
+            h += `<h3 style="margin-bottom:16px;">Результаты по веткам (отсортированы по приоритету)</h3>`;
+            results.forEach((r, idx) => {
+                h += `<div class="branch-result"><div class="branch-result-header" onclick="toggleDetail(${idx})"><div><h4>${r.code} ${r.name}</h4></div><div class="zone-info"><span style="font-weight:600;font-size:16px;color:${r.zone ? getColor(r.zone.cls) : '#666'}">${r.fmt}</span>${r.zone ? `<span class="zone-badge ${r.zone.cls}">${r.zone.name}</span>` : '<span class="zone-badge zone-white">ON GROWTH</span>'}<span class="toggle-arrow">▼</span></div></div><div class="branch-details" id="bd-${idx}">${renderTableContent(r)}</div></div>`;
+            });
+        }
+        h += `</div>`;
+        c.innerHTML = h;
+    }
+    
+    function renderSingleTable(r) { return `<div class="card">${renderTableContent(r)}</div>`; }
+    
+    function renderTableContent(r) {
+        let h = `<table class="results-table"><tr><th>Показатель</th><th>Значение</th></tr>
+        <tr><td>Код</td><td>${r.code}</td></tr>
+        <tr><td>S_total</td><td style="font-weight:700;font-size:18px;color:${r.zone ? getColor(r.zone.cls) : '#666'}">${r.fmt}</td></tr>
+        <tr><td>Зона</td><td>${r.zone ? `<span class="zone-badge ${r.zone.cls}">${r.zone.name}</span><br><small style="display:block;margin-top:6px;color:var(--text-secondary);line-height:1.5">${r.zone.desc}</small>` : '<span class="zone-badge zone-white">ON GROWTH only</span>'}</td></tr>
+        <tr><td>Флаги</td><td>${r.flags.map(f => `<span class="flag-badge ${f.includes('FORCE') ? 'flag-priority' : 'flag-max-yellow'}">${f}</span>`).join(' ') || '—'}</td></tr>`;
+
+        if (r.rulesApplied.length > 0) {
+            h += `<tr><td>Сработавшие правила</td><td>`;
+            r.rulesApplied.forEach((ra, i) => {
+                h += `<div class="rule-explain"><strong>${ra}:</strong><br>${r.rulesExplained[i]}</div>`;
+            });
+            h += `</td></tr>`;
+        } else h += `<tr><td>Правила</td><td>—</td></tr>`;
+
+        h += `</table>`;
+        if (r.devIndicators.length > 0) {
+            h += `<div class="development-notice"><h4>🔍 Индикаторы, требующие развития</h4>
+            <p style="margin-bottom:12px;color:var(--text-secondary);font-size:14px;">Несмотря на общий уровень ветки, следующие индикаторы получили оценку ≤ 2 и требуют внимания:</p>`;
+            r.devIndicators.forEach(d => {
+                h += `<div class="dev-indicator-card"><div class="q-title">Q${d.num}: ${d.text}</div>
+                <div class="q-score">Твоя оценка: ${d.val} из 4</div>
+                <div class="q-rec">💡 Возьми точечные задачи из этой ветки для развития этого индикатора. Обратись к руководителю, HR или бизнес-тренеру для определения конкретных задач и способов развития этого индикатора.</div></div>`;
+            });
+            h += `</div>`;
+        }
+
+        h += `<h4 style="margin-top:20px;margin-bottom:12px;">Все ответы по ветке:</h4><table class="results-table"><tr><th>#</th><th>Вопрос</th><th>Оценка</th></tr>`;
+        r.answers.forEach(a => {
+            h += `<tr><td>Q${a.num}</td><td>${a.text}</td><td style="font-weight:600;color:${a.val <= 2 ? '#E5484D' : a.val <= 3 ? '#92400E' : '#065F46'}">${a.val}</td></tr>`;
+        });
+        h += `</table>`;
+        return h;
+    }
+    
+    function toggleDetail(idx) {
+        const d = document.getElementById(`bd-${idx}`);
+        if (d) {
+            d.classList.toggle('open');
+            const header = d.previousElementSibling;
+            if (header && header.classList.contains('branch-result-header')) {
+                header.classList.toggle('open');
+            }
+        }
+    }
+
+    function downloadPDF() {
+        const ld = document.getElementById('loading');
+        if (!ld) return;
+        
+        if (typeof html2pdf === 'undefined') {
+            alert('⚠️ Библиотека для создания PDF не загружена. Проверьте подключение к интернету.');
+            return;
+        }
+        
+        if (!cachedResults || cachedResults.length === 0) {
+            alert('⚠️ Нет данных для экспорта.');
+            return;
+        }
+
+        const container = document.getElementById('main-container');
+        const resultsContent = document.getElementById('results-content');
+        const resultsButtons = document.getElementById('results-buttons');
+        
+        savedAccordionState = [];
+        document.querySelectorAll('.branch-result').forEach(br => {
+            const details = br.querySelector('.branch-details');
+            const header = br.querySelector('.branch-result-header');
+            savedAccordionState.push({
+                detailsOpen: details.classList.contains('open'),
+                headerOpen: header.classList.contains('open')
+            });
+        });
+
+        container.classList.add('pdf-mode');
+        document.querySelectorAll('.branch-details').forEach(d => d.classList.add('open'));
+        document.querySelectorAll('.branch-result-header').forEach(h => h.classList.add('open'));
+        
+        if (resultsButtons) resultsButtons.style.display = 'none';
+        
+        ld.classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'instant' });
+
+        setTimeout(function() {
+            var opt = {
+                margin: [8, 8, 8, 8],
+                filename: 'Диагностика_саб-лид_' + new Date().toISOString().slice(0, 10) + '.pdf',
+                image: { type: 'jpeg', quality: 0.95 },
+                html2canvas: { 
+                    scale: 2,
+                    useCORS: true, 
+                    logging: false,
+                    backgroundColor: '#F3F5F7',
+                    scrollY: 0
+                },
+                jsPDF: { 
+                    unit: 'mm', 
+                    format: 'a4', 
+                    orientation: 'portrait'
+                },
+                pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+            };
+
+            html2pdf()
+                .set(opt)
+                .from(resultsContent)
+                .save()
+                .then(function() {
+                    container.classList.remove('pdf-mode');
+                    if (resultsButtons) resultsButtons.style.display = 'flex';
+                    ld.classList.remove('active');
+                    
+                    document.querySelectorAll('.branch-result').forEach(function(br, idx) {
+                        var details = br.querySelector('.branch-details');
+                        var header = br.querySelector('.branch-result-header');
+                        if (savedAccordionState[idx]) {
+                            if (savedAccordionState[idx].detailsOpen) {
+                                details.classList.add('open');
+                            } else {
+                                details.classList.remove('open');
+                            }
+                            if (savedAccordionState[idx].headerOpen) {
+                                header.classList.add('open');
+                            } else {
+                                header.classList.remove('open');
+                            }
+                        }
+                    });
+                    
+                    console.log('PDF успешно создан');
+                })
+                .catch(function(err) {
+                    console.error('PDF error:', err);
+                    container.classList.remove('pdf-mode');
+                    if (resultsButtons) resultsButtons.style.display = 'flex';
+                    ld.classList.remove('active');
+                    
+                    document.querySelectorAll('.branch-result').forEach(function(br, idx) {
+                        var details = br.querySelector('.branch-details');
+                        var header = br.querySelector('.branch-result-header');
+                        if (savedAccordionState[idx]) {
+                            if (savedAccordionState[idx].detailsOpen) {
+                                details.classList.add('open');
+                            } else {
+                                details.classList.remove('open');
+                            }
+                            if (savedAccordionState[idx].headerOpen) {
+                                header.classList.add('open');
+                            } else {
+                                header.classList.remove('open');
+                            }
+                        }
+                    });
+                    
+                    alert('⚠️ Ошибка при создании PDF: ' + (err.message || 'Попробуйте ещё раз.'));
+                });
+        }, 300);
+    }
+
+    function resetApp() {
+        state = { 
+            mode: null, 
+            selectedBranches: [], 
+            answers: {}, 
+            currentBranchIdx: 0, 
+            currentFlatIdx: 0, 
+            flatQuestionList: [] 
+        };
+        cachedResults = null;
+        
+        const container = document.getElementById('main-container');
+        if (container) container.classList.remove('pdf-mode');
+        
+        const rc = document.getElementById('results-content');
+        if (rc) rc.innerHTML = '';
+        
+        const rb = document.getElementById('results-buttons');
+        if (rb) rb.style.display = 'flex';
+        
+        const ld = document.getElementById('loading');
+        if (ld) ld.classList.remove('active');
+        
+        showScreen('screen-start');
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        if (typeof html2pdf === 'undefined') {
+            console.error('html2pdf не загружен!');
+        } else {
+            console.log('html2pdf загружен');
+        }
+    });
+    </script>
+</body>
+</html>
+```
